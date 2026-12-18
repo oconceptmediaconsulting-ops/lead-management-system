@@ -1,0 +1,7 @@
+export const stages=["New","Qualified","Proposal","Won","Lost"];
+export const sample=[{id:"l1",company:"Harbour Studio",source:"Referral",budget:3500,timeframe:30,stage:"Qualified"},{id:"l2",company:"Meadow Retail",source:"Website",budget:1400,timeframe:90,stage:"New"},{id:"l3",company:"Oak & Co",source:"Paid search",budget:4200,timeframe:30,stage:"Proposal"}];
+export function score(lead){return Math.min(100,(lead.budget>=3000?40:lead.budget>=1000?25:10)+(lead.timeframe<=30?35:lead.timeframe<=90?20:5)+(lead.source==="Referral"?25:15))}
+export function addLead(leads,lead,id){const company=lead.company.trim();if(!company||!Number.isFinite(lead.budget)||lead.budget<0||lead.budget>1000000||![30,90,180].includes(lead.timeframe)||!["Website","Referral","Paid search","Social"].includes(lead.source))throw Error("Invalid lead details");return [...leads,{id,company,source:lead.source,budget:lead.budget,timeframe:lead.timeframe,stage:"New"}]}
+export function transition(leads,id,stage){if(!stages.includes(stage))throw Error("Unknown stage");const old=leads.find(l=>l.id===id);if(!old)throw Error("Lead not found");return {leads:leads.map(l=>l.id===id?{...l,stage}:l),event:{type:"lead.stage.changed",leadId:id,from:old.stage,to:stage}}}
+export function pipeline(leads){const open=leads.filter(l=>!["Won","Lost"].includes(l.stage));return {open:open.length,potential:open.reduce((n,l)=>n+l.budget,0),won:leads.filter(l=>l.stage==="Won").length}}
+export async function publishMock(event){return {status:"accepted",channel:"mock",event}}
